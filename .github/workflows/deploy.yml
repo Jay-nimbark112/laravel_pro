@@ -1,0 +1,42 @@
+name: Deploy Task Management
+
+
+on:
+  push:
+    branches:
+      - main
+
+
+jobs:
+
+  deploy:
+
+    runs-on: ubuntu-latest
+
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.0
+
+        with:
+
+          host: ${{ secrets.EC2_HOST }}
+
+          username: ubuntu
+
+          key: ${{ secrets.EC2_PRIVATE_KEY }}
+
+          script: |
+
+            cd ~/laravel_pro/task_management
+
+            git pull origin main
+
+            docker compose down
+
+            docker compose up -d --build
